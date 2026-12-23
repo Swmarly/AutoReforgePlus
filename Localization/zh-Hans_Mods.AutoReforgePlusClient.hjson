@@ -35,6 +35,7 @@ MoneyUI: {
 
 ReforgeUI: {
 	Search: 搜索修饰词
+
 	Lock: {
 		Label: 锁定
 		Tooltip: 解锁

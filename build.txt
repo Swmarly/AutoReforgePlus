@@ -3,4 +3,4 @@ author = swmarly
 version = 1.0.0
 homepage = https://github.com/Swmarly/AutoReforgePlus
 side = Client
-buildIgnore = *.user, *.csproj
+buildIgnore = *.user, *.csproj, README.md, CHANGELOG.md

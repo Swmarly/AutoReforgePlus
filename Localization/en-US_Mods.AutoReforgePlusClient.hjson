@@ -35,6 +35,7 @@ MoneyUI: {
 
 ReforgeUI: {
 	Search: Search modifiers
+
 	Lock: {
 		Label: Lock
 		Tooltip: Unlock

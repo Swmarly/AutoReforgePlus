@@ -1,4 +1,4 @@
-﻿# Auto Reforge Plus - Client Side
+# Auto Reforge Plus - Client Side
 
 An independent MIT-licensed fork for tModLoader 1.4.4, maintained by swmarly. Its internal mod name is `AutoReforgePlusClient`. Install it on your client to use it in single player or when joining a dedicated server. The server and other players need no copy of the mod.
 
@@ -24,9 +24,14 @@ Compile against the installed stable tModLoader libraries with the .NET 8 SDK. T
 dotnet build AutoReforgePlusClient.sln -c Release -p:TmlDirectory="<path to tModLoader>"
 ```
 
-## Publish the prepared release
+## Build in tModLoader
 
-1. In tModLoader, open **Workshop → Develop Mods → Open Sources**. Put the [AutoReforgePlusClient source folder](AutoReforgePlusClient) directly in that directory. Use the folder as named and leave out generated `bin` and `obj` directories.
-2. Put the prepared `AutoReforgePlusClient.tmod` in the local Mods directory and enable **Auto Reforge Plus - Client Side** in **Manage Mods**.
-3. Return to **Develop Mods** and choose **Publish** on the `AutoReforgePlusClient` row. This publishes the prepared package. Its in-game description also serves as the Workshop description when the package has no machine-specific source path.
-4. Review the name, tags, and preview image (`icon_workshop.png`), select **Public**, and confirm the upload. Accept the Steam Workshop agreement if prompted.
+The source folder name determines the mod's internal name. Open **Workshop → Develop Mods → Open Sources** and place this checkout directly at `ModSources/AutoReforgePlusClient`. The `build.txt`, `icon.png`, and `AutoReforgePlusClient.csproj` files must all be at that folder's root.
+
+Select **Build + Reload** on the `AutoReforgePlusClient` row. This compiles the source with tModLoader's own compiler and creates `AutoReforgePlusClient.tmod`. Check that **Manage Mods** shows **Auto Reforge Plus - Client Side** version **1.0.0** with the custom icon.
+
+## Publish
+
+In **Develop Mods**, choose **Publish** on the `AutoReforgePlusClient` row. Review the name, description, tags, and preview image (`icon_workshop.png`), select **Public**, and confirm the upload. Accept the Steam Workshop agreement if prompted.
+
+To publish the prepared portable package instead, copy `AutoReforgePlusClient.tmod` into the local Mods directory, enable it, and choose **Publish** without rebuilding. Keep the correctly named source checkout in ModSources so the publisher can find the preview image.
