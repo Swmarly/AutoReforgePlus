@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.UI;
 
@@ -13,7 +13,7 @@ internal class UIHoverText : UIElement
         HoverText = "";
     }
 
-    public override void DrawSelf(SpriteBatch spriteBatch)
+    protected override void DrawSelf(SpriteBatch spriteBatch)
     {
         if (!string.IsNullOrEmpty(HoverText) && IsMouseHovering)
         {

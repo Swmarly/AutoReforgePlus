@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using System;
@@ -99,7 +99,7 @@ internal class UIFancyButton : UIHoverText
         SoundEngine.PlaySound(SoundID.MenuTick);
     }
 
-    public override void DrawSelf(SpriteBatch spriteBatch)
+    protected override void DrawSelf(SpriteBatch spriteBatch)
     {
         if (!Visible)
         {

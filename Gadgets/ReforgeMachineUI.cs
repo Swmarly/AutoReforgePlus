@@ -1,11 +1,14 @@
-﻿using AutoReforge;
+using AutoReforge;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using ReLogic.Content;
+using System.Linq;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Terraria;
 using Terraria.Audio;
+using Terraria.DataStructures;
+using Terraria.GameInput;
 using Terraria.GameContent;
 using Terraria.GameContent.UI.Elements;
 using Terraria.ID;
@@ -24,28 +27,40 @@ internal class ReforgeMachineUI : UIState
     internal UIPanel reforgeListPanel;
     internal UIList reforgeList;
     internal UIMoneyPanel moneyPanel;
-    private List<int> selectedPrefixes = new List<int>();
+    private readonly UserInterface userInterface;
+    private readonly NPC goblin;
+    private readonly HashSet<int> selectedPrefixes = new();
+    private readonly List<UIReforgeLabel> modifiers = new();
+    private readonly Config config = GetConfig();
+    private UISearchBar search;
+    private UIPanel searchPanel;
+    private string query = "";
+    private GameCulture culture;
     private int reforgePrice;
     private bool autoReforge;
+    private bool rollRequested;
     private double tickCounter;
-    private double silenceCounter;
-    private int lastItem = ItemID.None;
-    private HashSet<int> allowedPrefixes = new HashSet<int>();
-    private readonly int PrefixCountX2 = PrefixLoader.PrefixCount * 2;
-    private readonly Item air = new Item();
-    private Config config = GetConfig();
+    private double soundTimer;
+
+    internal ReforgeMachineUI(UserInterface userInterface, NPC goblin)
+    {
+        this.userInterface = userInterface;
+        this.goblin = goblin;
+    }
+
+    internal bool IsOpen => !Main.gameMenu && !Main.ingameOptionsWindow && !Main.InGameUI.IsVisible &&
+        Main.playerInventory && !Main.recBigList &&
+        !Main.LocalPlayer.dead && Main.LocalPlayer.talkNPC == goblin.whoAmI &&
+        goblin.active && goblin.type == NPCID.GoblinTinkerer &&
+        Main.LocalPlayer.chest == -1 && Main.npcShop == 0 && !Main.InGuideCraftMenu;
 
     public override void OnInitialize()
     {
-        Main.recBigList = false;
-        Main.playerInventory = true;
-        Main.hidePlayerCraftingMenu = true;
-
         reforgePanel = new UIReforgePanel(() => reforgeSlot.item, () => reforgePrice);
         reforgePanel.SetPadding(4);
         reforgePanel.Left.Set(config.UIPosition.X, 0);
         reforgePanel.Top.Set(config.UIPosition.Y, 0);
-        reforgePanel.MinHeight.Set(300, 0);
+
 
         var state = config.Lock ? "Lock" : "Unlock";
         lockButton = new UIFancyButton(GetTexture($"Button{state}"));
@@ -59,7 +74,7 @@ internal class ReforgeMachineUI : UIState
         reforgeSlot.Left.Set(12, 0);
         reforgeSlot.Top.Set(12, 0);
         reforgeSlot.CanClick += () => Main.mouseItem.type == ItemID.None || Main.mouseItem.Prefix(-3);
-        reforgeSlot.OnLeftMouseDown += (a, b) => { selectedPrefixes.Clear(); OnItemChanged(); };
+        reforgeSlot.OnLeftMouseDown += (a, b) => OnItemChanged();
         reforgePanel.Append(reforgeSlot);
 
         moneyPanel = new UIMoneyPanel();
@@ -73,17 +88,47 @@ internal class ReforgeMachineUI : UIState
         reforgeButton = new UIFancyButton(TextureAssets.Reforge[0], TextureAssets.Reforge[1]);
         reforgeButton.Left.Set(64, 0);
         reforgeButton.Top.Set(20, 0);
-        reforgeButton.CanClick += CanReforgeItem;
+
         reforgeButton.OnLeftMouseDown += OnReforgeButtonClick;
         reforgeButton.HoverText = Language.GetTextValue("LegacyInterface.19");
         reforgePanel.Append(reforgeButton);
 
+        searchPanel = new UIPanel();
+        searchPanel.SetPadding(0);
+        searchPanel.Left.Set(12, 0);
+        searchPanel.Top.Set(80, 0);
+        searchPanel.Width.Set(-24, 1);
+        searchPanel.Height.Set(30, 0);
+        searchPanel.BackgroundColor = new Color(29, 42, 75);
+        search = new UISearchBar(Language.GetText("Mods.AutoReforge.ReforgeUI.Search"), 0.85f);
+        search.Width.Set(0, 1);
+        search.Height.Set(0, 1);
+        search.OnContentsChanged += text =>
+        {
+            string filter = text?.Trim() ?? "";
+            if (query == filter)
+                return;
+
+            query = filter;
+            FilterModifiers();
+        };
+        search.OnLeftMouseDown += (evt, _) =>
+        {
+            if (!search.IsWritingText && !PlayerInput.UsingGamepad)
+                search.ToggleTakingText();
+        };
+        search.OnRightMouseDown += (evt, _) => search.SetContents("");
+        searchPanel.Append(search);
+        reforgePanel.Append(searchPanel);
+        search.SetContents("", forced: true);
+        culture = Language.ActiveCulture;
+
         reforgeListPanel = new UIPanel();
         reforgeListPanel.SetPadding(6);
         reforgeListPanel.Left.Set(12, 0);
-        reforgeListPanel.Top.Set(80, 0);
+        reforgeListPanel.Top.Set(116, 0);
         reforgeListPanel.Width.Set(-24, 1);
-        reforgeListPanel.Height.Set(-82, 1);
+        reforgeListPanel.Height.Set(-118, 1);
         reforgeListPanel.BackgroundColor = Color.CadetBlue;
         reforgePanel.Append(reforgeListPanel);
 
@@ -93,7 +138,7 @@ internal class ReforgeMachineUI : UIState
         reforgeList.ListPadding = 2;
         reforgeListPanel.Append(reforgeList);
 
-        var reforgeListScrollbar = new FixedUIScrollbar(AutoReforge.AutoReforge.Instance.userInterface);
+        var reforgeListScrollbar = new FixedUIScrollbar(userInterface);
         reforgeListScrollbar.SetView(100f, 1000f);
         reforgeListScrollbar.Left.Set(-20, 1f);
         reforgeListScrollbar.Top.Set(4, 0);
@@ -105,89 +150,109 @@ internal class ReforgeMachineUI : UIState
 
     public override void OnDeactivate()
     {
-        if (!reforgeSlot.item.IsAir)
-        {
-            var source = reforgeSlot.item.GetSource_DropAsItem();
-            Main.LocalPlayer.QuickSpawnItem(source, reforgeSlot.item, reforgeSlot.item.stack);
-            reforgeSlot.item.TurnToAir();
-        }
+        BlurSearch();
+        Stop();
+        if (reforgeSlot.item.IsAir)
+            return;
 
+        Player player = Main.LocalPlayer;
+        Item item = reforgeSlot.item;
+        item.Center = player.Center;
+        Item remaining = player.GetItem(player.whoAmI, item, GetItemSettings.GetItemInDropItemCheck);
+        if (!remaining.IsAir)
+            player.TryDroppingSingleItem(new EntitySource_OverfullInventory(player), remaining);
+
+        reforgeSlot.item = new Item();
     }
 
     public override void Update(GameTime gameTime)
     {
+        if (!Main.hasFocus || Main.drawingPlayerChat || Main.editChest || Main.editSign ||
+            PlayerInput.UsingGamepad || (Main.mouseLeft &&
+                !searchPanel.ContainsPoint(Main.MouseScreen)))
+            BlurSearch();
+
+        if (culture != Language.ActiveCulture)
+        {
+            culture = Language.ActiveCulture;
+            search.SetContents(query, forced: true);
+            RebuildModifiers();
+        }
+
         base.Update(gameTime);
 
-        bool closeUI = false, silent = false;
-        if (Main.LocalPlayer.talkNPC == -1)
+        Item item = reforgeSlot.item;
+        Player player = Main.LocalPlayer;
+        reforgePrice = item.ReforgePrice(player);
+        if (!IsOpen || !Main.hasFocus || item.IsAir || selectedPrefixes.Contains(item.prefix))
         {
-            AutoReforge.AutoReforge.Instance.isOpenReforgeMenu = false;
-        }
-        if (!AutoReforge.AutoReforge.Instance.isOpenReforgeMenu)
-        {
-            closeUI = true;
-        }
-
-        if (closeUI)
-        {
-            if (!silent)
-            {
-                SoundEngine.PlaySound(SoundID.MenuClose);
-            }
-            AutoReforge.AutoReforge.Instance.userInterface.SetState(null);
-            AutoReforge.AutoReforge.Instance.isInReforgeMenu = false;
-            AutoReforge.AutoReforge.Instance.isOpenReforgeMenu = false;
+            Stop();
             return;
         }
 
-        reforgePrice = reforgeSlot.item.ReforgePrice();
+        if (!autoReforge && !rollRequested)
+            return;
+
+        double elapsed = gameTime.ElapsedGameTime.TotalMilliseconds;
+        double interval = 1000d / Math.Clamp(config.ReforgePerSec, 1, 100);
+        tickCounter += Math.Min(elapsed, 1000d / 60);
+        soundTimer += elapsed;
         if (autoReforge)
+            reforgeButton.Rotation += (float)(elapsed * 0.01);
+
+        while (rollRequested || (autoReforge && tickCounter >= interval))
         {
-
-            tickCounter += gameTime.ElapsedGameTime.TotalMilliseconds;
-
-            silenceCounter += .001f * gameTime.ElapsedGameTime.TotalMilliseconds;
-
-            reforgeButton.Rotation += 10 * .001f * gameTime.ElapsedGameTime.Milliseconds;
-            if (selectedPrefixes.Count == 0 || selectedPrefixes.Contains(reforgeSlot.item.prefix) || !CanReforgeItem())
+            rollRequested = false;
+            tickCounter -= interval;
+            int type = item.type;
+            int stack = item.stack;
+            if (!GadgetMethods.TryReforge(ref reforgeSlot.item, player, moneyPanel.GetMoneyValue(), soundTimer < 200))
             {
-                autoReforge = false;
-                tickCounter = 0;
+                Stop();
+                break;
             }
-            else if (tickCounter > 1000 / GetConfig().ReforgePerSec)
-            {
 
-                tickCounter = 0;
-                ReforgeItem(silenceCounter < .2f ? true : false);
-                if (silenceCounter > .2f) silenceCounter = 0;
-                if (selectedPrefixes.Contains(reforgeSlot.item.prefix))
-                {
-                    autoReforge = false;
-                    tickCounter = 0;
-                }
-            }
-        }
-        else if (reforgeButton.Rotation != 0)
-        {
-            if (reforgeButton.Rotation > MathHelper.TwoPi)
-            {
-                reforgeButton.Rotation %= MathHelper.TwoPi;
-            }
-            reforgeButton.Rotation = MathHelper.TwoPi - reforgeButton.Rotation <= 0.2f ? 0 : reforgeButton.Rotation + 0.2f;
+            if (soundTimer >= 200)
+                soundTimer = 0;
 
-        }
-        else
-        {
-            silenceCounter = .2f;
+            item = reforgeSlot.item;
+            if (item.type != type || item.stack != stack)
+            {
+                OnItemChanged();
+                break;
+            }
+
+            if (!IsOpen || item.IsAir || selectedPrefixes.Contains(item.prefix))
+                Stop();
         }
     }
 
-    public override void DrawSelf(SpriteBatch spriteBatch)
+    private void BlurSearch()
+    {
+        if (!search.IsWritingText)
+            return;
+
+        search.ToggleTakingText();
+        if (ReferenceEquals(Main.CurrentInputTextTakerOverride, search))
+            Main.CurrentInputTextTakerOverride = null;
+    }
+
+    private void Stop()
+    {
+        autoReforge = false;
+        rollRequested = false;
+        tickCounter = 0;
+        soundTimer = 200;
+        reforgeButton.Rotation = 0;
+    }
+
+    protected override void DrawSelf(SpriteBatch spriteBatch)
     {
         Main.hidePlayerCraftingMenu = true;
         if (reforgePanel.ContainsPoint(Main.MouseScreen))
         {
             Main.LocalPlayer.mouseInterface = true;
+            PlayerInput.LockVanillaMouseScroll("Auto Reforge Plus");
             Main.HoverItem.TurnToAir();
             Main.hoverItemName = "";
         }
@@ -208,144 +273,74 @@ internal class ReforgeMachineUI : UIState
     {
         if (autoReforge)
         {
-            autoReforge = false;
-            tickCounter = 0;
+            Stop();
+            return;
         }
-        else if (selectedPrefixes.Count > 0)
-        {
-            autoReforge = true;
-        }
-        else
-        {
-            ReforgeItem(false);
-        }
-    }
 
-    private bool CanReforgeItem() => !reforgeSlot.item.IsAir && !selectedPrefixes.Contains(reforgeSlot.item.prefix) &&
-                                     Main.LocalPlayer.CanAfford(reforgePrice + moneyPanel.GetMoneyValue(), -1);
+        autoReforge = selectedPrefixes.Count > 0;
+        rollRequested = !autoReforge;
+        soundTimer = 200;
+    }
 
     private void OnItemChanged()
     {
+        Stop();
+        selectedPrefixes.Clear();
+        RebuildModifiers();
+    }
+
+    private void RebuildModifiers()
+    {
+        modifiers.Clear();
+        if (!reforgeSlot.item.IsAir)
+        {
+            Item baseline = reforgeSlot.item.Clone();
+            baseline.ResetPrefix();
+            var categories = baseline.GetPrefixCategories();
+            for (int prefix = 1; prefix < PrefixLoader.PrefixCount; prefix++)
+            {
+                ModPrefix modPrefix = PrefixLoader.GetPrefix(prefix);
+                if (!baseline.CanApplyPrefix(prefix) ||
+                    (modPrefix != null && (!categories.Contains(modPrefix.Category) ||
+                        !(modPrefix.RollChance(baseline) > 0))))
+                    continue;
+
+                Item preview = baseline.Clone();
+                preview.Prefix(prefix);
+
+                var label = new UIReforgeLabel(prefix, preview) { selected = selectedPrefixes.Contains(prefix) };
+                if (label.Text.Length == 0)
+                    continue;
+
+                label.SetPadding(10);
+                label.OnLeftMouseDown += ChooseReforge;
+                modifiers.Add(label);
+            }
+        }
+
+        FilterModifiers();
+    }
+
+    private void FilterModifiers()
+    {
         reforgeList.Clear();
-        if (reforgeSlot.item.IsAir)
-        {
-            return;
-        }
-        if (lastItem != reforgeSlot.item.type)
-        {
-            UpdateAllowedPrefixes();
-            lastItem = reforgeSlot.item.type;
-        }
-
-        UpdateReforgeList();
+        if (query.Length == 0)
+            reforgeList.AddRange(modifiers);
+        else
+            reforgeList.AddRange(modifiers.Where(label => culture.CultureInfo.CompareInfo.IndexOf(
+                label.Text, query, CompareOptions.IgnoreCase) >= 0));
+        reforgeList.ViewPosition = 0;
     }
 
-    private void UpdateReforgeList()
+    private void ChooseReforge(UIMouseEvent evt, UIElement listeningElement)
     {
-        Item controlItem = reforgeSlot.item.Clone();
+        Stop();
+        var label = (UIReforgeLabel)listeningElement;
+        label.selected = selectedPrefixes.Add(label.PrefixId);
+        if (!label.selected)
+            selectedPrefixes.Remove(label.PrefixId);
 
-        controlItem.netDefaults(reforgeSlot.item.netID);
-        controlItem = reforgeSlot.item.Clone();
-
-        UIReforgeLabel reforgeLabel;
-        List<int> tempSelected = new List<int>();
-        foreach (var prefix in allowedPrefixes)
-        {
-            Item tempItem = controlItem.Clone();
-            tempItem.ResetPrefix();
-            tempItem.Prefix(prefix);
-            reforgeLabel = new UIReforgeLabel(tempItem);
-            reforgeLabel.OnLeftMouseDown += ChoseReforge;
-            reforgeLabel.SetPadding(10);
-            if (selectedPrefixes.Contains(prefix))
-            {
-                reforgeLabel.selected = true;
-                tempSelected.Add(prefix);
-            }
-            if (reforgeLabel.Text.Length > 0)
-            {
-                reforgeList.Add(reforgeLabel);
-            }
-        }
-        selectedPrefixes = tempSelected;
-    }
-    private void UpdateAllowedPrefixes()
-    {
-        allowedPrefixes.Clear();
-        if (IsAnyModDumbAndDoesntUseLoaderHooksCorrectlyLikeCalamity(reforgeSlot.item))
-        {
-            allowedPrefixes = GetPrefixesIfAnyModIsDumbAndDontUsesModLoaderHooksCorrectlyLikeCalamity();
-            return;
-        }
-        //int attempts = PrefixLoader.PrefixCount;
-        //Item tempItem = reforgeSlot.item.Clone();
-        //tempItem.netDefaults(reforgeSlot.item.netID);
-        //while (attempts > 0)
-        //{
-        //    tempItem.Prefix(-2);
-        //    if (tempItem.prefix > 0 && allowedPrefixes.Add(tempItem.prefix))
-        //    {
-        //        attempts += PrefixLoader.PrefixCount;
-        //        attempts = Math.Clamp(attempts, 0, PrefixCountX2);
-        //    }
-        //    attempts--;
-        //}
-        int prefixes = PrefixLoader.PrefixCount;
-        for (int i = 0; i < prefixes; i++)
-        {
-            Item tempItem = reforgeSlot.item.Clone();
-            tempItem.ResetPrefix();
-            if (tempItem.CanRollPrefix(i) && tempItem.CanApplyPrefix(i))
-            {
-                allowedPrefixes.Add(i);
-            }
-        }
-    }
-    private bool IsAnyModDumbAndDoesntUseLoaderHooksCorrectlyLikeCalamity(Item item)
-    {
-        Item tempItem = item.Clone();
-        int prefixBeforePostReforge = tempItem.prefix;
-        Main.reforgeItem = tempItem;
-        ItemLoader.PostReforge(tempItem);
-        Main.reforgeItem = new Item();
-        return tempItem.prefix != prefixBeforePostReforge;
-    }
-    private HashSet<int> GetPrefixesIfAnyModIsDumbAndDontUsesModLoaderHooksCorrectlyLikeCalamity()
-    {
-        HashSet<int> prefixes = new HashSet<int>();
-        int attempts = PrefixLoader.PrefixCount;
-        Item tempItem = reforgeSlot.item.Clone();
-        tempItem.netDefaults(reforgeSlot.item.netID);
-        Main.reforgeItem = tempItem;
-        while (attempts > 0)
-        {
-            ItemLoader.PostReforge(tempItem);
-            if (tempItem.prefix > 0 && prefixes.Add(tempItem.prefix))
-            {
-                attempts += PrefixLoader.PrefixCount;
-                attempts = Math.Clamp(attempts, 0, PrefixCountX2);
-            }
-            attempts--;
-        }
-        Main.reforgeItem = air;
-        return prefixes;
-    }
-
-    private void ChoseReforge(UIMouseEvent evt, UIElement listeningElement)
-    {
-        UIReforgeLabel element = ((UIReforgeLabel)listeningElement);
-        element.selected = !element.selected;
-        if (!selectedPrefixes.Remove(element.shownItem.prefix))
-        {
-            selectedPrefixes.Add(element.shownItem.prefix);
-        }
         reforgeList.UpdateOrder();
         SoundEngine.PlaySound(SoundID.MenuTick);
-    }
-
-    private void ReforgeItem(bool silent)
-    {
-        Main.LocalPlayer.BuyItem(reforgePrice, -1);
-        GadgetMethods.PrefixItem(ref reforgeSlot.item, silent);
     }
 }

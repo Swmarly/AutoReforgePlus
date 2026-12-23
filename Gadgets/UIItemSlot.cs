@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -38,35 +38,8 @@ internal class UIItemSlot : UIElement
             {
 
                 Utils.Swap(ref item, ref Main.mouseItem);
-                if (item.type == 0 || item.stack < 1)
-                {
-                    item = new Item();
-                }
 
-                if (Main.mouseItem.type == item.type)
-                {
-                    Utils.Swap(ref item.favorited, ref Main.mouseItem.favorited);
-                    if (item.stack != item.maxStack && Main.mouseItem.stack != Main.mouseItem.maxStack)
-                    {
-                        if (Main.mouseItem.stack + item.stack <= Main.mouseItem.maxStack)
-                        {
-                            item.stack += Main.mouseItem.stack;
-                            Main.mouseItem.stack = 0;
-                        }
-                        else
-                        {
-                            int giveAmount = Main.mouseItem.maxStack - item.stack;
-                            item.stack += giveAmount;
-                            Main.mouseItem.stack -= giveAmount;
-                        }
-                    }
-                }
-                if (Main.mouseItem.type == 0 || Main.mouseItem.stack < 1)
-                {
-                    Main.mouseItem = new Item();
-                }
-
-                if (Main.mouseItem.type > 0 || item.type > 0)
+                if (!Main.mouseItem.IsAir || !item.IsAir)
                 {
                     Recipe.FindRecipes();
                     SoundEngine.PlaySound(SoundID.Grab);
@@ -76,7 +49,7 @@ internal class UIItemSlot : UIElement
         }
     }
 
-    public override void DrawSelf(SpriteBatch spriteBatch)
+    protected override void DrawSelf(SpriteBatch spriteBatch)
     {
         Vector2 position = GetInnerDimensions().Position();
         spriteBatch.Draw(backgroundTexture, position, null, Color.White, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);

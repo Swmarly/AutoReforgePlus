@@ -1,4 +1,4 @@
-﻿global using static AutoReforge.MyUtils;
+global using static AutoReforge.MyUtils;
 using Humanizer;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -33,18 +33,7 @@ public class MyUtils
         return ModContent.Request<Texture2D>($"AutoReforge/Images/{name}", AssetRequestMode.ImmediateLoad);
     }
 
-    internal static void SaveConfig()
-    {
-        MethodInfo saveMethodInfo = typeof(ConfigManager).GetMethod("Save", BindingFlags.Static | BindingFlags.NonPublic);
-        if (saveMethodInfo != null)
-        {
-            saveMethodInfo.Invoke(null, new object[] { ModContent.GetInstance<Config>() });
-        }
-        else
-        {
-            AutoReforge.Instance.Logger.Warn("In-game SaveConfig failed, code update required");
-        }
-    }
+    internal static void SaveConfig() => GetConfig().SaveChanges(silent: true);
 
     internal static Config GetConfig()
     {
@@ -86,7 +75,7 @@ public class MyUtils
         Main.GetItemDrawFrame(346, out itemTexture3, out itemFrame3);
         Texture2D itemTexture4;
         Main.GetItemDrawFrame(87, out itemTexture4, out itemFrame3);
-        // 猪猪存钱罐图标
+        // ???????
         if (num4 > 0L)
         {
             sb.Draw(itemTexture1, Utils.CenteredRectangle(new Vector2(shopx + 92f, shopy + 45f), itemFrame1.Size() * 0.65f), new Rectangle?(), Color.White);
@@ -103,13 +92,13 @@ public class MyUtils
         {
             sb.Draw(itemTexture4, Utils.CenteredRectangle(new Vector2(shopx + 70f, shopy + 54f), itemTexture4.Size() * 0.65f), new Rectangle?(), Color.White);
         }
-        // 钱币
+        // ??
         DrawMoney(sb, Lang.inter[66].Value, shopx, shopy, Utils.CoinsSplit(count), horizontal, coinOffset);
     }
 
     internal static void DrawMoney(SpriteBatch sb, string text, float shopx, float shopy, int[] coinsArray, bool horizontal = false, Vector2 coinOffset = new())
     {
-        // 钱币类型：花费、存款
+        // ????:?????
         Utils.DrawBorderStringFourWay(sb, FontAssets.MouseText.Value, text, shopx, shopy + 40f, Color.White * ((float)Main.mouseTextColor / (float)byte.MaxValue), Color.Black, Vector2.Zero);
         if (horizontal)
         {
@@ -121,9 +110,9 @@ public class MyUtils
                     int coins = coinsArray[3 - index];
                 }
                 Vector2 position = new Vector2((float)((double)shopx + (double)ChatManager.GetStringSize(FontAssets.MouseText.Value, text, Vector2.One).X + (double)(24 * index) + 45.0), shopy + 50f);
-                // 钱币图标
+                // ????
                 sb.Draw(TextureAssets.Item[74 - index].Value, position + coinOffset, new Rectangle?(), Color.White, 0.0f, TextureAssets.Item[74 - index].Value.Size() / 2f, 1f, SpriteEffects.None, 0.0f);
-                // 钱币数量
+                // ????
                 Utils.DrawBorderStringFourWay(sb, FontAssets.ItemStack.Value, coinsArray[3 - index].ToString(), position.X - 11f + coinOffset.X, position.Y + coinOffset.Y, Color.White, Color.Black, new Vector2(0.3f), 0.75f);
             }
         }

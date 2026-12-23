@@ -1,6 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -8,222 +5,54 @@ using Terraria.ModLoader;
 
 namespace GadgetBox;
 
-public static class GadgetMethods
+internal static class GadgetMethods
 {
-    public static int ReforgePrice(this Item item, Player player = null)
+    internal static int ReforgePrice(this Item item, Player player)
     {
-        if (item == null || item.IsAir)
-        {
+        if (item.IsAir)
             return 0;
-        }
-        if (player == null)
-        {
-            player = Main.LocalPlayer;
-        }
-        int reforgePrice = item.value;
+
+        int price = item.value * item.stack;
         bool canApplyDiscount = true;
-        if (ItemLoader.ReforgePrice(item, ref reforgePrice, ref canApplyDiscount))
+        if (ItemLoader.ReforgePrice(item, ref price, ref canApplyDiscount))
         {
             if (canApplyDiscount && player.discountAvailable)
-            {
-                reforgePrice = (int)(reforgePrice * 0.8f);
-            }
-            reforgePrice = (int)(reforgePrice * player.currentShoppingSettings.PriceAdjustment);
-            reforgePrice /= 3;
+                price = (int)(price * 0.8);
+
+            price = (int)(price * (double)player.currentShoppingSettings.PriceAdjustment) / 3;
         }
-        return reforgePrice;
+
+        return price;
     }
 
-    public static void PrefixItem(ref Item item, bool silent = false, bool reset = false)
+    // Follow the installed vanilla reforge transaction on the stored item instance.
+    internal static bool TryReforge(ref Item item, Player player, long reserve, bool silent)
     {
-        ItemLoader.PreReforge(item);
-        item.ResetPrefix();
-        bool favorited = item.favorited;
-        int stack = item.stack;
-        Item tempItem = new Item();
-        tempItem.netDefaults(item.netID);
-        tempItem = item.Clone()/* tModPorter Note: Removed. Use Clone, ResetPrefix or Refresh */;
-        if (!reset)
+        // Some reforge hooks inspect the vanilla slot. Restore its contents even if a hook throws.
+        Item vanillaItem = Main.reforgeItem;
+        Main.reforgeItem = item;
+        try
         {
-            tempItem.Prefix(-2);
+            int price = item.ReforgePrice(player);
+            if (price < 0 || !player.CanAfford(price + reserve) ||
+                !ItemLoader.CanReforge(item) || !player.BuyItem(price))
+                return false;
+
+            ItemLoader.PreReforge(Main.reforgeItem);
+            Main.reforgeItem.ResetPrefix();
+            bool rolled = Main.reforgeItem.Prefix(-2);
+            Main.reforgeItem.Center = player.Center;
+            ItemLoader.PostReforge(Main.reforgeItem);
+            PopupText.NewText(PopupTextContext.ItemReforge, Main.reforgeItem, Main.reforgeItem.stack, noStack: true);
+            if (!silent)
+                SoundEngine.PlaySound(SoundID.Item37);
+
+            return rolled;
         }
-        item = tempItem.Clone();
-        item.Center = Main.LocalPlayer.Center;
-        item.favorited = favorited;
-        item.stack = stack;
-        if (!reset)
+        finally
         {
-            ItemLoader.PostReforge(item);
+            item = Main.reforgeItem;
+            Main.reforgeItem = vanillaItem;
         }
-        PopupText.NewText(PopupTextContext.ItemReforge, item, item.stack, true, false);
-        if (silent)
-        {
-            return;
-        }
-        SoundEngine.PlaySound(reset ? SoundID.Grab : SoundID.Item37);
-    }
-    public static bool GeneralPrefix(Item item)
-    {
-        if (item.maxStack == 1 && item.damage > 0 && item.ammo == 0)
-        {
-            return !item.accessory;
-        }
-
-        return false;
-    }
-
-    internal static bool MeleePrefix(Item item)
-    {
-        if (GeneralPrefix(item) && item.DamageType == DamageClass.Melee)
-        {
-            return !item.noUseGraphic;
-        }
-
-        return false;
-    }
-
-    internal static bool WeaponPrefix(Item item)
-    {
-        if (GeneralPrefix(item) && item.DamageType == DamageClass.Melee)
-        {
-            return item.noUseGraphic;
-        }
-
-        return false;
-    }
-
-    internal static bool RangedPrefix(Item item)
-    {
-        if (GeneralPrefix(item))
-        {
-            return item.DamageType == DamageClass.Ranged;
-        }
-
-        return false;
-    }
-
-    internal static bool MagicPrefix(Item item)
-    {
-        if (GeneralPrefix(item))
-        {
-            if (!(item.DamageType == DamageClass.Magic))
-            {
-                return item.DamageType == DamageClass.Summon;
-            }
-
-            return true;
-        }
-
-        return false;
-    }
-    public static bool IsAPrefixableAccessory(Item item)
-    {
-        if (item.accessory && !item.vanity)
-        {
-            return ItemID.Sets.CanGetPrefixes[item.type];
-        }
-
-        return false;
-    }
-    public static HashSet<int> GetValidModedPrefixes(Item item, params PrefixCategory[] categories)
-    {
-        HashSet<int> prefixes = new HashSet<int>();
-        foreach (PrefixCategory key in categories)
-        {
-            foreach (ModPrefix prefix in PrefixLoader.GetPrefixesInCategory(key).Where((ModPrefix x) => x.CanRoll(item)))
-            {
-                if (ValidatePrefix(prefix, item))
-                {
-                    prefixes.Add(prefix.Type);
-                }
-            }
-        }
-
-        return prefixes;
-    }
-    public static bool ValidatePrefix(ModPrefix prefix, Item originalItem)
-    {
-        bool invalid = false;
-        float damageMult = 1f;
-        float knockbackMult = 1f;
-        float useTimeMult = 1f;
-        float scaleMult = 1f;
-        float shootSpeedMult = 1f;
-        float manaMult = 1f;
-        int critBonus = 0;
-        Item item = originalItem.Clone();
-
-        int num = prefix.Type;
-
-        if (num >= 85)
-        {
-            prefix.SetStats(ref damageMult, ref knockbackMult, ref useTimeMult, ref scaleMult, ref shootSpeedMult, ref manaMult, ref critBonus);
-        }
-
-        if (damageMult != 1f && Math.Round(item.damage * damageMult) == item.damage)
-        {
-            invalid = true;
-            num = -1;
-        }
-
-        if (useTimeMult != 1f && Math.Round(item.useAnimation * useTimeMult) == item.useAnimation)
-        {
-            invalid = true;
-            num = -1;
-        }
-
-        if (manaMult != 1f && Math.Round(item.mana * manaMult) == item.mana)
-        {
-            invalid = true;
-            num = -1;
-        }
-
-        if (knockbackMult != 1f && item.knockBack == 0f)
-        {
-            invalid = true;
-            num = -1;
-        }
-
-        if (num >= 85)
-        {
-            invalid &= prefix.AllStatChangesHaveEffectOn(item);
-        }
-
-        if (num == 0)
-        {
-            num = -1;
-            invalid = true;
-        }
-
-        if (!invalid && !ItemLoader.AllowPrefix(item, num))
-        {
-            invalid = true;
-        }
-        return !invalid;
-    }
-
-    public static long GetTotalMoney(this Player player)
-    {
-        long num = Utils.CoinsCount(out bool overflowing, player.inventory, new int[5]
-        {
-            58,
-            57,
-            56,
-            55,
-            54
-        });
-        long num2 = Utils.CoinsCount(out overflowing, player.bank.item, new int[0]);
-        long num3 = Utils.CoinsCount(out overflowing, player.bank2.item, new int[0]);
-        long num4 = Utils.CoinsCount(out overflowing, player.bank3.item, new int[0]);
-        long num5 = Utils.CoinsCount(out overflowing, player.bank4.item, new int[0]);
-        long totalMoney = (Utils.CoinsCombineStacks(out overflowing, new long[5]
-        {
-            num,
-            num2,
-            num3,
-            num4,
-            num5
-        }));
-        return totalMoney;
     }
 }

@@ -4,3 +4,4 @@ version = 1.0.9
 homepage = https://github.com/lingcraft/AutoReforgePlus
 noCompile = true
 buildIgnore = *.user
+side = Client

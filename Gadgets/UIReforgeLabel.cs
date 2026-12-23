@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -10,9 +10,9 @@ namespace GadgetBox.GadgetUI;
 
 internal class UIReforgeLabel : UILeftAlignedLabel
 {
-    internal bool recommended;
     internal bool selected;
-    internal Item shownItem;
+    private readonly Item shownItem;
+    internal int PrefixId { get; }
 
     private static Dictionary<int, Color> rarityColors = new Dictionary<int, Color>()
     {
@@ -32,9 +32,10 @@ internal class UIReforgeLabel : UILeftAlignedLabel
         [11] = new Color(180, 40, 255)
     };
 
-    public UIReforgeLabel(Item shownItem) : base(Lang.prefix[shownItem.prefix].Value, Color.White)
+    public UIReforgeLabel(int prefixId, Item shownItem) : base(Lang.prefix[prefixId].Value, Color.White)
     {
         this.shownItem = shownItem;
+        PrefixId = prefixId;
 
         if (Text.StartsWith("("))
         {
@@ -45,12 +46,10 @@ internal class UIReforgeLabel : UILeftAlignedLabel
     public override int CompareTo(object obj)
     {
         UIReforgeLabel other = obj as UIReforgeLabel;
-        int recommendedComp = -recommended.CompareTo(other.recommended);
         int diffSelected = -selected.CompareTo(other.selected);
         int diffValue = -shownItem.value.CompareTo(other.shownItem.value);
         return diffSelected != 0 ? diffSelected :
-            recommendedComp != 0 ? recommendedComp :
-            diffValue != 0 ? diffValue : shownItem.prefix.CompareTo(other.shownItem.prefix);
+            diffValue != 0 ? diffValue : PrefixId.CompareTo(other.PrefixId);
     }
 
     public override void MouseOver(UIMouseEvent evt)
@@ -58,7 +57,7 @@ internal class UIReforgeLabel : UILeftAlignedLabel
         Main.HoverItem = shownItem.Clone();
     }
 
-    public override void DrawSelf(SpriteBatch spriteBatch)
+    protected override void DrawSelf(SpriteBatch spriteBatch)
     {
         BackgroundColor = selected ? Color.LightSkyBlue : Color.CornflowerBlue;
         TextColor = Color.White;

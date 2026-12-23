@@ -1,4 +1,4 @@
-﻿using AutoReforge;
+using AutoReforge;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
@@ -27,11 +27,22 @@ internal class UIReforgePanel : UIPanel
 
     public override void Recalculate()
     {
-        Width.Set(Math.Max(FontAssets.MouseText.Value.MeasureString(Language.GetTextValue("LegacyInterface.20")).X + 90, 320), 0);
+        float preferredWidth = Math.Max(FontAssets.MouseText.Value.MeasureString(
+            Language.GetTextValue("LegacyInterface.20")).X + 90, 320);
+        if (Parent != null)
+        {
+            CalculatedStyle viewport = Parent.GetInnerDimensions();
+            float width = Math.Min(preferredWidth, Math.Max(0, viewport.Width));
+            float height = Math.Min(300, Math.Max(0, viewport.Height));
+            Width.Set(width, 0);
+            Height.Set(height, 0);
+            Left.Set(Math.Clamp(Left.Pixels, 0, Math.Max(0, viewport.Width - width)), 0);
+            Top.Set(Math.Clamp(Top.Pixels, 0, Math.Max(0, viewport.Height - height)), 0);
+        }
         base.Recalculate();
     }
 
-    public override void DrawSelf(SpriteBatch spriteBatch)
+    protected override void DrawSelf(SpriteBatch spriteBatch)
     {
         if (ContainsPoint(Main.MouseScreen))
         {
@@ -88,7 +99,7 @@ internal class UIReforgePanel : UIPanel
 
     private void DragEnd(UIMouseEvent evt)
     {
-        if (evt.Target == this)
+        if (dragging)
         {
             dragging = false;
             SavePosition(Left.Pixels, Top.Pixels);

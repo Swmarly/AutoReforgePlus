@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using Terraria;
@@ -17,7 +17,7 @@ class UIMoneyPanel : UIPanel
     Color textColor = Color.White;
     string text = GetText("MoneyUI.Reserve.Label");
     public UICounterButton[] CounterButtons { get; private set; } = new UICounterButton[4];
-    public override void DrawSelf(SpriteBatch spriteBatch)
+    protected override void DrawSelf(SpriteBatch spriteBatch)
     {
         if (!Visible)
         {
@@ -26,7 +26,7 @@ class UIMoneyPanel : UIPanel
         base.DrawSelf(spriteBatch);
 
     }
-    public override void DrawChildren(SpriteBatch spriteBatch)
+    protected override void DrawChildren(SpriteBatch spriteBatch)
     {
         if (!Visible)
         {
@@ -41,10 +41,10 @@ class UIMoneyPanel : UIPanel
         Utils.DrawBorderString(spriteBatch, text, pos, Colors.AlphaDarken(textColor));
         base.DrawChildren(spriteBatch);
     }
-    public int GetMoneyValue()
+    public long GetMoneyValue()
     {
         return CounterButtons[0].Counter * Item.copper + CounterButtons[1].Counter * Item.silver
-                                                       + CounterButtons[2].Counter * Item.gold + CounterButtons[3].Counter * Item.platinum;
+                                                       + CounterButtons[2].Counter * Item.gold + (long)CounterButtons[3].Counter * Item.platinum;
     }
     public override void OnInitialize()
     {
@@ -87,7 +87,7 @@ class UICounterButton : UIImageButton
         counterText.Top.Set(5, 0);
         Append(counterText);
     }
-    public override void DrawSelf(SpriteBatch spriteBatch)
+    protected override void DrawSelf(SpriteBatch spriteBatch)
     {
         if (IsMouseHovering)
         {

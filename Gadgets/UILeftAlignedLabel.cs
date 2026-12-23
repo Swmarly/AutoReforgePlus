@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Graphics;
 using Terraria;
@@ -41,7 +41,7 @@ internal class UILeftAlignedLabel : UIPanel
         MinHeight.Set(textSize.Y + PaddingTop + PaddingBottom, 0f);
     }
 
-    public override void DrawSelf(SpriteBatch spriteBatch)
+    protected override void DrawSelf(SpriteBatch spriteBatch)
     {
         base.DrawSelf(spriteBatch);
         Vector2 pos = GetInnerDimensions().Position();
