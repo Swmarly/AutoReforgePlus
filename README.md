@@ -1,23 +1,32 @@
-<h1 align="center">自动重铸优化版</h1>
+﻿# Auto Reforge Plus - Client Side
 
-<div align="center">
+An independent MIT-licensed fork for tModLoader 1.4.4, maintained by swmarly. Its internal mod name is `AutoReforgePlusClient`. Install it on your client to use it in single player or when joining a dedicated server. The server and other players need no copy of the mod.
 
-[更新日志](changelog.md)
+Open **Reforge** at the Goblin Tinkerer and put an eligible item in the panel. Search by localized modifier name, select one or more targets, then click the reforge button. With an empty target selection, the button performs a single reforge. Right-click the search box to clear it. The roll uses normal probabilities, costs, discounts, and tModLoader hooks.
 
-自动重铸优化版，一键重铸装备到指定前缀
+Set the reforge speed in Mod Configuration. Drag the panel to move it, lock it in place with the lock button, and scroll over the coin counters to set a reserve. The configuration can also show the vanilla reforge menu alongside the mod panel.
 
-</div>
+The modifier list covers vanilla and modded prefixes exposed through normal eligibility APIs. Outcomes added solely by custom hooks may be absent from the list. Search text entry requires a keyboard. The new internal name gives this fork its own configuration file, so settings from either upstream installation need to be reapplied.
 
-## ✨ 优化
+## Credits and license
 
-1. 重铸界面增加拖动功能，重开重铸界面、重进游戏均可自动记忆位置，设置页也可以设置窗口位置。
-2. 界面完善，部分未汉化的控件和提示进行汉化。
-3. 增加锁定按钮，可锁定界面，防止不小心拖动。
-4. 增加隐藏原始哥布林重铸界面的功能，默认开启，只显示本模组的重铸界面并隐藏原始哥布林重铸界面。
-5. 修复原模组的重铸价格和原始哥布林重铸界面的价格不一样的问题。
-6. 移除重铸选项列表中的空前缀选项。
-7. 适配其他模组的前缀稀有度颜色，修复其他模组的前缀显示为白色的问题。
+- SadOnion created [Auto Reforge](https://github.com/SadOnion/AutoReforge).
+- lingcraft created [Auto Reforge Plus](https://github.com/lingcraft/AutoReforgePlus).
+- DarkLight66 created [GadgetBox](https://github.com/DarkLight66/GadgetBox), credited by the original mod.
 
-## ⬇️ 下载
+This release is maintained independently of the upstream developers. The complete [MIT license](LICENSE) and inherited copyright notices are included in the source and the `.tmod`. The mod icons and lock graphics were drawn for this fork.
 
-本Mod已在Steam创意工坊发布，可直接订阅下载：[Auto Reforge Plus](https://steamcommunity.com/sharedfiles/filedetails/?id=3443694510)
+## Build
+
+Compile against the installed stable tModLoader libraries with the .NET 8 SDK. The project defaults to compile-only mode.
+
+```powershell
+dotnet build AutoReforgePlusClient.sln -c Release -p:TmlDirectory="<path to tModLoader>"
+```
+
+## Publish the prepared release
+
+1. In tModLoader, open **Workshop → Develop Mods → Open Sources**. Put the [AutoReforgePlusClient source folder](AutoReforgePlusClient) directly in that directory. Use the folder as named and leave out generated `bin` and `obj` directories.
+2. Put the prepared `AutoReforgePlusClient.tmod` in the local Mods directory and enable **Auto Reforge Plus - Client Side** in **Manage Mods**.
+3. Return to **Develop Mods** and choose **Publish** on the `AutoReforgePlusClient` row. This publishes the prepared package. Its in-game description also serves as the Workshop description when the package has no machine-specific source path.
+4. Review the name, tags, and preview image (`icon_workshop.png`), select **Public**, and confirm the upload. Accept the Steam Workshop agreement if prompted.

@@ -1,9 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>AutoReforgePlusClient</AssemblyName>
+    <RootNamespace>AutoReforgePlusClient</RootNamespace>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
     <BuildMod>false</BuildMod>
     <TmlTargets Condition="'$(TmlDirectory)' != ''">$(TmlDirectory)/tMLMod.targets</TmlTargets>
     <TmlTargets Condition="'$(TmlTargets)' == ''">../tModLoader.targets</TmlTargets>
   </PropertyGroup>
   <Import Project="$(TmlTargets)" />
 </Project>
+
+

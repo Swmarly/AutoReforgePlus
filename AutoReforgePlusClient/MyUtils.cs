@@ -1,4 +1,4 @@
-global using static AutoReforge.MyUtils;
+global using static AutoReforgePlusClient.MyUtils;
 using Humanizer;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -19,18 +19,18 @@ using Terraria.ModLoader.Config.UI;
 using Terraria.UI;
 using Terraria.UI.Chat;
 
-namespace AutoReforge;
+namespace AutoReforgePlusClient;
 
 public class MyUtils
 {
     internal static string GetText(string str, params object[] arg)
     {
-        return Language.GetTextValue($"Mods.AutoReforge.{str}", arg);
+        return Language.GetTextValue($"Mods.AutoReforgePlusClient.{str}", arg);
     }
 
     internal static Asset<Texture2D> GetTexture(string name)
     {
-        return ModContent.Request<Texture2D>($"AutoReforge/Images/{name}", AssetRequestMode.ImmediateLoad);
+        return ModContent.Request<Texture2D>($"AutoReforgePlusClient/Images/{name}", AssetRequestMode.ImmediateLoad);
     }
 
     internal static void SaveConfig() => GetConfig().SaveChanges(silent: true);

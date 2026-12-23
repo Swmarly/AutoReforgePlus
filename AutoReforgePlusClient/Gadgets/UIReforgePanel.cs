@@ -1,4 +1,4 @@
-using AutoReforge;
+using AutoReforgePlusClient;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
@@ -10,7 +10,7 @@ using Terraria.UI;
 using Terraria.UI.Chat;
 using Terraria.ModLoader;
 
-namespace GadgetBox.GadgetUI;
+namespace AutoReforgePlusClient.Gadgets;
 
 internal class UIReforgePanel : UIPanel
 {

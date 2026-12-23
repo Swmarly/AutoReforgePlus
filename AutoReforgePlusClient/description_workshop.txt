@@ -1,0 +1,14 @@
+Auto Reforge Plus - Client Side adds searchable automatic reforging to the Goblin Tinkerer in tModLoader 1.4.4. The mod runs on your client. Dedicated servers and other players do not need to install it.
+
+Search localized modifier names and select one or more targets. Automatic reforging uses the game's normal roll probabilities, coin costs, discounts, and reforge hooks. It stops when a target is rolled, funds run short, the item is removed, or the panel closes.
+
+Configure the reforge speed, reserve coins, move or lock the panel, and choose whether to show the vanilla reforge menu alongside it.
+
+The list includes vanilla and modded modifiers exposed through tModLoader's normal eligibility APIs. Outcomes added solely by custom hooks may be absent from the list. Search text entry uses a keyboard.
+
+Independent MIT-licensed fork maintained by swmarly. Credits go to SadOnion (Auto Reforge), lingcraft (Auto Reforge Plus), and DarkLight66 (GadgetBox).
+
+Source and license: https://github.com/Swmarly/AutoReforgePlus
+Auto Reforge: https://github.com/SadOnion/AutoReforge
+Auto Reforge Plus: https://github.com/lingcraft/AutoReforgePlus
+GadgetBox: https://github.com/DarkLight66/GadgetBox

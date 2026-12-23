@@ -1,4 +1,4 @@
-using AutoReforge;
+using AutoReforgePlusClient;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System.Linq;
@@ -16,7 +16,7 @@ using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.UI;
 
-namespace GadgetBox.GadgetUI;
+namespace AutoReforgePlusClient.Gadgets;
 
 internal class ReforgeMachineUI : UIState
 {
@@ -100,7 +100,7 @@ internal class ReforgeMachineUI : UIState
         searchPanel.Width.Set(-24, 1);
         searchPanel.Height.Set(30, 0);
         searchPanel.BackgroundColor = new Color(29, 42, 75);
-        search = new UISearchBar(Language.GetText("Mods.AutoReforge.ReforgeUI.Search"), 0.85f);
+        search = new UISearchBar(Language.GetText("Mods.AutoReforgePlusClient.ReforgeUI.Search"), 0.85f);
         search.Width.Set(0, 1);
         search.Height.Set(0, 1);
         search.OnContentsChanged += text =>

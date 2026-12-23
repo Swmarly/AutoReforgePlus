@@ -1,10 +1,10 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using System.ComponentModel;
 using System.Reflection;
 using Terraria.ModLoader;
 using Terraria.ModLoader.Config;
 
-namespace AutoReforge;
+namespace AutoReforgePlusClient;
 
 class Config : ModConfig
 {

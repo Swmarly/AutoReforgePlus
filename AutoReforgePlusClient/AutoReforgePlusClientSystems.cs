@@ -1,13 +1,13 @@
-using GadgetBox.GadgetUI;
+using AutoReforgePlusClient.Gadgets;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.ModLoader;
 using Terraria.UI;
 
-namespace AutoReforge;
+namespace AutoReforgePlusClient;
 
-internal class AutoReforgeSystems : ModSystem
+internal class AutoReforgePlusClientSystems : ModSystem
 {
     private UserInterface userInterface;
     private ReforgeMachineUI menu;

@@ -6,7 +6,7 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.UI;
 
-namespace GadgetBox.GadgetUI;
+namespace AutoReforgePlusClient.Gadgets;
 
 internal class UIReforgeLabel : UILeftAlignedLabel
 {

@@ -2,7 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.UI;
 
-namespace GadgetBox.GadgetUI;
+namespace AutoReforgePlusClient.Gadgets;
 
 internal class UIHoverText : UIElement
 {

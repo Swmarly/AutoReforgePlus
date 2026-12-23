@@ -9,7 +9,7 @@ using Terraria.ID;
 using Terraria.ModLoader.UI;
 using Terraria.UI;
 
-namespace GadgetBox.GadgetUI;
+namespace AutoReforgePlusClient.Gadgets;
 
 internal class UIFancyButton : UIHoverText
 {

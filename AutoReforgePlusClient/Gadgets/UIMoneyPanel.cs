@@ -5,11 +5,10 @@ using Terraria;
 using Terraria.GameContent;
 using Terraria.GameContent.UI.Elements;
 using Terraria.ID;
-using GadgetBox;
 using System;
-using AutoReforge;
+using AutoReforgePlusClient;
 
-namespace GadgetBox.GadgetUI;
+namespace AutoReforgePlusClient.Gadgets;
 
 class UIMoneyPanel : UIPanel
 {

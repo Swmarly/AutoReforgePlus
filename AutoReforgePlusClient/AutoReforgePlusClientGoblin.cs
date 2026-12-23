@@ -2,9 +2,9 @@ using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 
-namespace AutoReforge;
+namespace AutoReforgePlusClient;
 
-class AutoReforgeGoblin : GlobalNPC
+class AutoReforgePlusClientGoblin : GlobalNPC
 {
     public override bool AppliesToEntity(NPC entity, bool lateInstantiation)
         => entity.type == NPCID.GoblinTinkerer;
@@ -15,7 +15,7 @@ class AutoReforgeGoblin : GlobalNPC
             return true;
 
         Main.npcChatText = "";
-        ModContent.GetInstance<AutoReforgeSystems>().Open(npc);
+        ModContent.GetInstance<AutoReforgePlusClientSystems>().Open(npc);
         return !GetConfig().HideDefaultReforgeMenu;
     }
 }
