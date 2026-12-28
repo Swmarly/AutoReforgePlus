@@ -6,7 +6,7 @@ Open **Reforge** at the Goblin Tinkerer and put an eligible item in the panel. S
 
 Set the reforge speed in Mod Configuration. Drag the panel to move it, lock it in place with the lock button, and scroll over the coin counters to set a reserve. The configuration can also show the vanilla reforge menu alongside the mod panel.
 
-The modifier list covers vanilla and modded prefixes exposed through normal eligibility APIs. Outcomes added solely by custom hooks may be absent from the list. Search text entry requires a keyboard. The new internal name gives this fork its own configuration file, so settings from either upstream installation need to be reapplied.
+The modifier list discovers registered prefixes for every item category. It uses the loader's applicability checks and each modded prefix's declared roll chance. Other mods can expose a custom pool with `Mod.Call("RegisterReforgePool", provider)`, where the provider is a `Func<Item, IEnumerable<int>>` that returns all candidates for an item or `null` when it does not handle that item. A custom hook can narrow or replace the actual roll pool without exposing it to tModLoader. In that case, a listed prefix can be applicable to the item but unavailable from its current roll pool. Search text entry requires a keyboard. The new internal name gives this fork its own configuration file, so settings from either upstream installation need to be reapplied.
 
 ## Credits and license
 
@@ -26,9 +26,9 @@ dotnet build AutoReforgePlusClient.sln -c Release -p:TmlDirectory="<path to tMod
 
 ## Build in tModLoader
 
-The source folder name determines the mod's internal name. Open **Workshop → Develop Mods → Open Sources** and place this checkout directly at `ModSources/AutoReforgePlusClient`. The `build.txt`, `icon.png`, and `AutoReforgePlusClient.csproj` files must all be at that folder's root.
+The source folder name determines the mod's internal name. Open **Workshop Ã¢â€ â€™ Develop Mods Ã¢â€ â€™ Open Sources** and place this checkout directly at `ModSources/AutoReforgePlusClient`. The `build.txt`, `icon.png`, and `AutoReforgePlusClient.csproj` files must all be at that folder's root.
 
-Select **Build + Reload** on the `AutoReforgePlusClient` row. This compiles the source with tModLoader's own compiler and creates `AutoReforgePlusClient.tmod`. Check that **Manage Mods** shows **Auto Reforge Plus - Client Side** version **1.0.0** with the custom icon.
+Select **Build + Reload** on the `AutoReforgePlusClient` row. This compiles the source with tModLoader's own compiler and creates `AutoReforgePlusClient.tmod`. Check that **Manage Mods** shows **Auto Reforge Plus - Client Side** version **1.0.1** with the custom icon.
 
 ## Publish
 

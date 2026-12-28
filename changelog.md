@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Discover eligible registered prefixes across all item categories, including custom prefixes. Mods can also register an explicit roll pool.
+
 ## 1.0.0
 
 - First Workshop release of the independent client-side fork under the internal name AutoReforgePlusClient.

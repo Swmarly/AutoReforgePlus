@@ -296,15 +296,11 @@ internal class ReforgeMachineUI : UIState
         {
             Item baseline = reforgeSlot.item.Clone();
             baseline.ResetPrefix();
-            var categories = baseline.GetPrefixCategories();
-            for (int prefix = 1; prefix < PrefixLoader.PrefixCount; prefix++)
+            var candidates = ModContent.GetInstance<ReforgePools>().GetCandidates(baseline);
+            foreach (int prefix in candidates.Distinct())
             {
-                ModPrefix modPrefix = PrefixLoader.GetPrefix(prefix);
-                if (!baseline.CanApplyPrefix(prefix) ||
-                    (modPrefix != null && (!categories.Contains(modPrefix.Category) ||
-                        !(modPrefix.RollChance(baseline) > 0))))
+                if (prefix <= 0 || prefix >= PrefixLoader.PrefixCount || !baseline.CanApplyPrefix(prefix))
                     continue;
-
                 Item preview = baseline.Clone();
                 preview.Prefix(prefix);
 
