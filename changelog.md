@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Automatic reforging waits through temporary reforge cooldowns without charging for blocked rolls.
+
 ## 1.0.1
 
 - Discover eligible registered prefixes across all item categories, including custom prefixes. Mods can also register an explicit roll pool.

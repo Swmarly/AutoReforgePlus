@@ -1,6 +1,6 @@
 displayName = Auto Reforge Plus - Client Side
 author = swmarly
-version = 1.0.1
+version = 1.0.2
 homepage = https://github.com/Swmarly/AutoReforgePlus
 side = Client
 buildIgnore = *.user, *.csproj, README.md, CHANGELOG.md

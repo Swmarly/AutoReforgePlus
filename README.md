@@ -26,9 +26,9 @@ dotnet build AutoReforgePlusClient.sln -c Release -p:TmlDirectory="<path to tMod
 
 ## Build in tModLoader
 
-The source folder name determines the mod's internal name. Open **Workshop Ã¢â€ â€™ Develop Mods Ã¢â€ â€™ Open Sources** and place this checkout directly at `ModSources/AutoReforgePlusClient`. The `build.txt`, `icon.png`, and `AutoReforgePlusClient.csproj` files must all be at that folder's root.
+The source folder name determines the mod's internal name. Open **Workshop ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ Develop Mods ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ Open Sources** and place this checkout directly at `ModSources/AutoReforgePlusClient`. The `build.txt`, `icon.png`, and `AutoReforgePlusClient.csproj` files must all be at that folder's root.
 
-Select **Build + Reload** on the `AutoReforgePlusClient` row. This compiles the source with tModLoader's own compiler and creates `AutoReforgePlusClient.tmod`. Check that **Manage Mods** shows **Auto Reforge Plus - Client Side** version **1.0.1** with the custom icon.
+Select **Build + Reload** on the `AutoReforgePlusClient` row. This compiles the source with tModLoader's own compiler and creates `AutoReforgePlusClient.tmod`. Check that **Manage Mods** shows **Auto Reforge Plus - Client Side** version **1.0.2** with the custom icon.
 
 ## Publish
 

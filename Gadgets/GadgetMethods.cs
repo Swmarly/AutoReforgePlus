@@ -5,6 +5,13 @@ using Terraria.ModLoader;
 
 namespace AutoReforgePlusClient.Gadgets;
 
+internal enum ReforgeResult
+{
+    Stopped,
+    Blocked,
+    Rolled
+}
+
 internal static class GadgetMethods
 {
     internal static int ReforgePrice(this Item item, Player player)
@@ -26,7 +33,7 @@ internal static class GadgetMethods
     }
 
     // Follow the installed vanilla reforge transaction on the stored item instance.
-    internal static bool TryReforge(ref Item item, Player player, long reserve, bool silent)
+    internal static ReforgeResult TryReforge(ref Item item, Player player, long reserve, bool silent)
     {
         // Some reforge hooks inspect the vanilla slot. Restore its contents even if a hook throws.
         Item vanillaItem = Main.reforgeItem;
@@ -34,9 +41,12 @@ internal static class GadgetMethods
         try
         {
             int price = item.ReforgePrice(player);
-            if (price < 0 || !player.CanAfford(price + reserve) ||
-                !ItemLoader.CanReforge(item) || !player.BuyItem(price))
-                return false;
+            if (price < 0 || !player.CanAfford(price + reserve))
+                return ReforgeResult.Stopped;
+            if (!ItemLoader.CanReforge(item))
+                return ReforgeResult.Blocked;
+            if (!player.BuyItem(price))
+                return ReforgeResult.Stopped;
 
             ItemLoader.PreReforge(Main.reforgeItem);
             Main.reforgeItem.ResetPrefix();
@@ -47,7 +57,7 @@ internal static class GadgetMethods
             if (!silent)
                 SoundEngine.PlaySound(SoundID.Item37);
 
-            return rolled;
+            return rolled ? ReforgeResult.Rolled : ReforgeResult.Stopped;
         }
         finally
         {

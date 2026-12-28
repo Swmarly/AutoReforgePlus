@@ -206,7 +206,16 @@ internal class ReforgeMachineUI : UIState
             tickCounter -= interval;
             int type = item.type;
             int stack = item.stack;
-            if (!GadgetMethods.TryReforge(ref reforgeSlot.item, player, moneyPanel.GetMoneyValue(), soundTimer < 200))
+            ReforgeResult result = GadgetMethods.TryReforge(
+                ref reforgeSlot.item, player, moneyPanel.GetMoneyValue(), soundTimer < 200);
+            if (result == ReforgeResult.Blocked && autoReforge)
+            {
+                // Reforge hooks can veto temporarily, such as during a cooldown.
+                tickCounter = Math.Min(0, interval - 100);
+                break;
+            }
+
+            if (result != ReforgeResult.Rolled)
             {
                 Stop();
                 break;
